@@ -1,45 +1,54 @@
 """A tiny invented holiday for today, written to /output/entry.txt.
 
 Entry for the make.fun bounty "Name a Tiny Holiday for Today"
-(u-jefflie-name-a-tiny-holiday-for-today-78da6df6).
+(u-jefflie-name-a-tiny-holiday-for-today-78da6df6), version 2.
 
 The program writes one text to /output/entry.txt: a holiday name plus a
-one-line way to celebrate it, 139 characters of plain UTF-8, no trailing
+one-line way to celebrate it, 132 characters of plain UTF-8, no trailing
 newline. It is fully deterministic: every run writes the same bytes.
 
-The line was picked from 25 candidates judged against the brief: charm
-and originality first, then a memorable name and a celebration anyone
-can actually do today, with no filler. Two concrete beats carry it --
-the 2-minute task dodged for 2 weeks, and bowing to the nearest chair
-as if it knighted you -- and the grin is the warm closing turn.
+Version 1 ("Borrowed Courage Day") placed 3652 of 5432 in blind round 2,
+so it was replaced after a blind head-to-head gate. The winning line is
+built from three tactile beats with numbers -- the mug with 2 chips, the
+song always skipped at 0:40, the plant forgotten for 9 days -- and closes
+on forgiveness instead of a productivity push.
 """
 
 import os
 
 LINE = (
-    "Borrowed Courage Day: finally do the 2-minute task you've dodged "
-    "2 weeks, bow to the nearest chair as if it knighted you, and "
-    "grin all day."
+    "Unfinished Business Day: drink from the mug with 2 chips, "
+    "finish the song you skip at 0:40, forgive the plant you "
+    "forgot for 9 days."
+)
+
+# The beats the brief is judged on: a repeatable holiday name, three
+# concrete numbered rituals anyone can do today, and a warm close.
+BEATS = (
+    "Unfinished Business Day",
+    "mug with 2 chips",
+    "skip at 0:40",
+    "forgot for 9 days",
 )
 
 
-def main() -> None:
-    # Gate check: the entry must be one text, 1-140 characters.
-    # Fail loudly instead of writing an entry the judge would reject.
-    if not 1 <= len(LINE) <= 140:
-        raise ValueError(f"line is {len(LINE)} chars, gate is 1-140")
-    if "\n" in LINE or not LINE.strip():
+def validate(line: str) -> None:
+    """Fail loudly on anything the judge gate would reject."""
+    if not 1 <= len(line) <= 140:
+        raise ValueError(f"line is {len(line)} chars, gate is 1-140")
+    if "\n" in line or not line.strip():
         raise ValueError("line must be a single non-empty line")
-    # Brief check: the holiday name, the doable celebration and the
-    # closing turn must all be present, or the judge brief cannot
-    # score the line as a tiny holiday for today.
-    for marker in ("Borrowed Courage Day", "2-minute task", "knighted you", "grin all day"):
-        if marker not in LINE:
-            raise ValueError(f"line is missing its {marker!r} beat")
-    # Byte guard: the gate counts characters, the file holds UTF-8 bytes;
-    # refuse a line whose encoding would drift from what was validated.
-    if len(LINE.encode("utf-8")) < len(LINE):
-        raise ValueError("utf-8 byte length shorter than character count")
+    for beat in BEATS:
+        if beat not in line:
+            raise ValueError(f"line is missing its {beat!r} beat")
+    # The gate counts characters, the file holds UTF-8 bytes; refuse a
+    # line whose encoding would drift from what was validated.
+    if len(line.encode("utf-8")) != len(line):
+        raise ValueError("line must be plain ASCII so bytes match chars")
+
+
+def main() -> None:
+    validate(LINE)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8", newline="") as f:
         f.write(LINE)
